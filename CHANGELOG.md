@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and follows [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] - 2026-12-07
+
+### Build system 🛠️
+
+- Raise the minor version for a breaking change before 1.0 (#30)
+- Update notify and notify-debouncer-full together (#34)
+
+### CI/CD ⚙️
+
+- Open the release PR through the shared workflow (#26)
+- Release through the shared workflows (#38)
+
+### Fixed 🐛
+
+- Update non-major (#27)
+- Update non-major (#28)
+- Update rust crate clap to 4.6.9 (#31)
+- Update notify (#35)
+- Update url to 2.5.9 (#37)
+- Update rust crate anyhow to 1.0.105 (#36)
+- Update rust crate clap to 4.6.10 (#39)
+- Update non-major (#41)
+- Update rust crate serde-saphyr to v3 (#42)
+
+### Miscellaneous 🧹
+
+- Update svaroglab/.github action to v3 (#29)
+- Update rust crate http to 1.6.0 (#40)
+
 ## [0.4.1] - 2026-11-11
 
 ### Build system 🛠️
