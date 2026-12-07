@@ -5,7 +5,7 @@
 # which reads the OS trust store from the filesystem - there is no compiled-in root bundle, so a
 # bare `FROM scratch` makes every API call fail TLS verification. Pull just that one file from
 # Alpine's ca-certificates package, not the rest of the distro.
-FROM alpine:3.24 AS certs
+FROM alpine:3.25 AS certs
 RUN apk add --no-cache ca-certificates
 
 FROM scratch
