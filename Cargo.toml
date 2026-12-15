@@ -26,13 +26,13 @@ serde = { version = "1.0.229", features = ["derive"] }
 # The Rust target type is the schema: `target: [192.0.2.10]` deserializes into Vec<String> instead
 # of erroring as "invalid type: integer", and `name: no` stays the string "no". serde_yaml has been
 # deprecated since 2024.
-serde-saphyr = "3.0.0"
+serde-saphyr = "3.1.0"
 
 clap = { version = "4.6.10", features = ["derive", "env"] }
 anyhow = "1.0.105"
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "signal", "sync", "time"] }
-tracing = "0.1.44"
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "signal", "sync", "time"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 
 # inotify, watched non-recursively on the config directory - see src/watch.rs.
 notify = "9.0.0"
