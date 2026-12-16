@@ -12,11 +12,11 @@ name = "dnscontrol"
 path = "src/main.rs"
 
 [dependencies]
-google-cloud-dns-v1 = "2.2.0"
-google-cloud-auth = "1.19.0"
+google-cloud-dns-v1 = "2.3.0"
+google-cloud-auth = "1.20.0"
 
 # ItemPaginator must be `use`d for .next() to resolve; retry/backoff policies live here too.
-google-cloud-gax = "1.15.0"
+google-cloud-gax = "1.16.0"
 
 # Service account keys are JSON, and project_id is resolved out of one.
 serde_json = "1.0.157"
