@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   checks:
-    uses: SvarogLab/.github/.github/workflows/rust.yml@v4.1.0
+    uses: SvarogLab/.github/.github/workflows/rust.yml@v4.1.1
 
   helm:
     runs-on: ubuntu-26.04
@@ -67,12 +67,12 @@ jobs:
 
   release-commit:
     if: github.event_name == 'push'
-    uses: SvarogLab/.github/.github/workflows/release-commit.yml@v4.1.0
+    uses: SvarogLab/.github/.github/workflows/release-commit.yml@v4.1.1
 
   build:
     needs: [release-commit, checks, helm]
     if: needs.release-commit.outputs.version != ''
-    uses: SvarogLab/.github/.github/workflows/rust-build.yml@v4.1.0
+    uses: SvarogLab/.github/.github/workflows/rust-build.yml@v4.1.1
     with:
       binaries: dnscontrol
 
@@ -80,7 +80,7 @@ jobs:
   # would fail on fails the pull request.
   image-check:
     if: github.event_name == 'pull_request'
-    uses: SvarogLab/.github/.github/workflows/image.yml@v4.1.0
+    uses: SvarogLab/.github/.github/workflows/image.yml@v4.1.1
     permissions:
       contents: read
       packages: write
@@ -90,14 +90,14 @@ jobs:
 
   image:
     needs: [build, release-commit]
-    uses: SvarogLab/.github/.github/workflows/image.yml@v4.1.0
+    uses: SvarogLab/.github/.github/workflows/image.yml@v4.1.1
     permissions:
       contents: read
       packages: write
 
   promote:
     needs: [release-commit, image]
-    uses: SvarogLab/.github/.github/workflows/promote.yml@v4.1.0
+    uses: SvarogLab/.github/.github/workflows/promote.yml@v4.1.1
     permissions:
       contents: read
       packages: write
@@ -106,7 +106,7 @@ jobs:
 
   chart:
     needs: [release-commit, promote]
-    uses: SvarogLab/.github/.github/workflows/chart.yml@v4.1.0
+    uses: SvarogLab/.github/.github/workflows/chart.yml@v4.1.1
     permissions:
       contents: read
       packages: write
@@ -115,7 +115,7 @@ jobs:
 
   tag:
     needs: [release-commit, chart]
-    uses: SvarogLab/.github/.github/workflows/tag-release.yml@v4.1.0
+    uses: SvarogLab/.github/.github/workflows/tag-release.yml@v4.1.1
     permissions:
       contents: write
     with:
@@ -123,7 +123,7 @@ jobs:
 
   release:
     needs: [release-commit, tag]
-    uses: SvarogLab/.github/.github/workflows/release.yml@v4.1.0
+    uses: SvarogLab/.github/.github/workflows/release.yml@v4.1.1
     permissions:
       contents: write
     with:
