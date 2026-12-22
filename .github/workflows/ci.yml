@@ -1,22 +1,25 @@
+# Only a merged release PR is built: the binaries, the image from them, retagged as the release,
+# and the chart deploying it, then tagged and released.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
-  # An advisory published against a locked version reaches no pull request: only the audit on main
-  # shows it.
+  # cargo audit depends on the advisory database, not on the commit.
   schedule:
     - cron: "0 6 * * *"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
-  rust:
-    uses: SvarogLab/.github/.github/workflows/rust.yml@v3.2
-    with:
-      binaries: dnscontrol
+  checks:
+    uses: SvarogLab/.github/.github/workflows/rust.yml@v4.1.0
 
   helm:
     runs-on: ubuntu-26.04
@@ -62,9 +65,22 @@ jobs:
           helm template ci helm -f .ci/helm-values.yaml | grep -q 'memory: 48Mi' \
             || { echo "::error::resources from the values were not rendered"; exit 1; }
 
+  release-commit:
+    if: github.event_name == 'push'
+    uses: SvarogLab/.github/.github/workflows/release-commit.yml@v4.1.0
+
+  build:
+    needs: [release-commit, checks, helm]
+    if: needs.release-commit.outputs.version != ''
+    uses: SvarogLab/.github/.github/workflows/rust-build.yml@v4.1.0
+    with:
+      binaries: dnscontrol
+
+  # Builds the image from placeholders and pushes nothing, so a Dockerfile the release build
+  # would fail on fails the pull request.
   image-check:
     if: github.event_name == 'pull_request'
-    uses: SvarogLab/.github/.github/workflows/image.yml@v3.2
+    uses: SvarogLab/.github/.github/workflows/image.yml@v4.1.0
     permissions:
       contents: read
       packages: write
@@ -72,39 +88,48 @@ jobs:
       push: false
       binaries: dnscontrol
 
-  tag:
-    needs: [rust, helm]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: SvarogLab/.github/.github/workflows/tag-release.yml@v3.2
-    permissions:
-      contents: write
-
   image:
-    needs: tag
-    if: needs.tag.outputs.tag != ''
-    uses: SvarogLab/.github/.github/workflows/image.yml@v3.2
+    needs: [build, release-commit]
+    uses: SvarogLab/.github/.github/workflows/image.yml@v4.1.0
+    permissions:
+      contents: read
+      packages: write
+
+  promote:
+    needs: [release-commit, image]
+    uses: SvarogLab/.github/.github/workflows/promote.yml@v4.1.0
     permissions:
       contents: read
       packages: write
     with:
-      tag: ${{ needs.tag.outputs.tag }}
+      tag: ${{ needs.release-commit.outputs.version }}
 
   chart:
-    needs: [tag, image]
-    uses: SvarogLab/.github/.github/workflows/chart.yml@v3.2
+    needs: [release-commit, promote]
+    uses: SvarogLab/.github/.github/workflows/chart.yml@v4.1.0
     permissions:
       contents: read
       packages: write
     with:
-      tag: ${{ needs.tag.outputs.tag }}
+      tag: ${{ needs.release-commit.outputs.version }}
 
-  release:
-    needs: [tag, chart]
-    uses: SvarogLab/.github/.github/workflows/release.yml@v3.2
+  tag:
+    needs: [release-commit, chart]
+    uses: SvarogLab/.github/.github/workflows/tag-release.yml@v4.1.0
     permissions:
       contents: write
     with:
-      tag: ${{ needs.tag.outputs.tag }}
+      version: ${{ needs.release-commit.outputs.version }}
+
+  release:
+    needs: [release-commit, tag]
+    uses: SvarogLab/.github/.github/workflows/release.yml@v4.1.0
+    permissions:
+      contents: write
+    with:
+      tag: ${{ needs.release-commit.outputs.version }}
+      latest: ${{ needs.release-commit.outputs.latest == 'true' }}
+      prerelease: ${{ needs.release-commit.outputs.prerelease == 'true' }}
       download-binaries: true
       download-chart: true
       prepare: |
