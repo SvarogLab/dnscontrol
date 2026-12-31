@@ -19,7 +19,7 @@ google-cloud-auth = "1.20.0"
 google-cloud-gax = "1.16.0"
 
 # Service account keys are JSON, and project_id is resolved out of one.
-serde_json = "1.0.157"
+serde_json = "1.0.158"
 
 serde = { version = "1.0.230", features = ["derive"] }
 
@@ -43,7 +43,7 @@ notify-debouncer-full = "0.8.0"
 
 # Only for the GCE/GKE metadata server, which is plain HTTP on a link-local address - hence no TLS
 # features. google-cloud-auth already pulls reqwest in; this just makes the dependency explicit.
-reqwest = { version = "0.13.5", default-features = false }
+reqwest = { version = "0.13.6", default-features = false }
 
 [dev-dependencies]
 # Only to hand-build a gax error in watch.rs's retry-classification tests; both are already in the
